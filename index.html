@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#fffaf4">
+    <meta name="description" content="La Mia Dimora Naturale">
+
+    <title>La Mia Dimora Naturale</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- EFFETTI ATMOSFERICI -->
+    <div id="snow-container"></div>
+    <div id="ambient-lights"></div>
+
+    <main id="app">
+
+        <!-- ACCESSO -->
+        <section id="login-screen" class="login-screen">
+
+            <div class="cottage-decoration">
+                <span>✦</span>
+                <span>❄</span>
+                <span>✧</span>
+            </div>
+
+            <p class="eyebrow">BENVENUTI A CASA</p>
+
+            <h1>La Mia Dimora<br>Naturale</h1>
+
+            <p class="login-subtitle">
+                Accedi al tuo calendario dell'Avvento.
+            </p>
+
+            <form id="login-form" class="login-form">
+
+                <div class="form-group">
+                    <label for="login-username">Nome utente</label>
+                    <input type="text" id="login-username" name="username" placeholder="Inserisci il tuo nome utente"
+                        autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input type="password" id="login-password" name="password" placeholder="Inserisci la password"
+                            autocomplete="current-password" required>
+
+                        <button type="button" id="toggle-password" class="password-toggle" aria-label="Mostra password">
+                            ◉
+                        </button>
+                    </div>
+                </div>
+
+                <p id="login-error" class="login-message hidden" role="alert"></p>
+
+                <button type="submit" id="login-button" class="primary-button login-submit">
+                    <span class="login-button-text">Accedi</span>
+                    <span class="login-spinner hidden"></span>
+                </button>
+
+            </form>
+
+            <p class="login-footer">
+                Un piccolo mondo di sorprese ti aspetta ♥
+            </p>
+
+        </section>
+
+        <!-- PAGINA INIZIALE -->
+        <section id="welcome-screen" class="welcome-screen hidden">
+
+            <div class="cottage-decoration">
+                <span>✦</span>
+                <span>❄</span>
+                <span>✧</span>
+            </div>
+
+            <p class="eyebrow">DICEMBRE 2026</p>
+
+            <h1>La Mia Dimora<br>Naturale</h1>
+
+            <p class="welcome-subtitle">
+                24 piccoli momenti di magia.
+            </p>
+
+            <div class="cottage">
+                <div class="cottage-roof"></div>
+
+                <div class="cottage-body">
+                    <div class="cottage-window">
+                        <span></span>
+                    </div>
+
+                    <div class="cottage-door"></div>
+                    <div class="cottage-garland">✦ ❄ ✦</div>
+                </div>
+            </div>
+
+            <button id="enter-calendar" class="primary-button">
+                Apri il tuo calendario
+                <span>→</span>
+            </button>
+
+        </section>
+
+        <!-- CALENDARIO -->
+        <section id="calendar-screen" class="calendar-screen hidden">
+
+            <div class="account-bar">
+
+                <div class="account-info">
+                    <span class="account-indicator"></span>
+
+                    <div>
+                        <span id="account-username">Utente</span>
+                        <span id="account-role">Visualizzatore</span>
+                    </div>
+                </div>
+
+                <button id="open-admin" class="admin-open-button hidden">
+                    <span>⚙</span>
+                    Gestisci
+                </button>
+
+                <button id="logout-button" class="logout-button">
+                    Esci
+                </button>
+
+            </div>
+
+            <header class="calendar-header">
+
+                <p class="eyebrow">IL TUO DICEMBRE SPECIALE</p>
+
+                <h2>La Mia Dimora Naturale</h2>
+
+                <p id="christmas-countdown">
+                    Il Natale si avvicina...
+                </p>
+
+                <div class="next-unlock">
+                    <span>Prossima sorpresa tra</span>
+                    <strong id="next-countdown">--:--:--</strong>
+                </div>
+
+            </header>
+
+            <div class="calendar-decoration">
+                <span>✧</span>
+                <span>❄</span>
+                <span>✦</span>
+            </div>
+
+            <div id="calendar-grid" class="calendar-grid">
+                <!-- Le 24 caselle saranno generate da JavaScript -->
+            </div>
+
+            <footer class="calendar-footer">
+                <p>Ogni giorno, una piccola sorpresa ♥</p>
+            </footer>
+
+        </section>
+
+        <!-- PANNELLO AMMINISTRATORE -->
+        <section id="admin-screen" class="admin-screen hidden">
+
+            <header class="admin-header">
+
+                <button id="back-to-calendar" class="admin-back">
+                    ← Torna al calendario
+                </button>
+
+                <p class="eyebrow">AREA RISERVATA</p>
+
+                <h2>La tua dimora</h2>
+
+                <p>Gestisci le 24 sorprese del calendario.</p>
+
+            </header>
+
+            <div class="admin-toolbar">
+
+                <div>
+                    <span class="admin-label">GESTIONE CONTENUTI</span>
+                    <h3>Le tue sorprese</h3>
+                </div>
+
+                <button id="add-surprise" class="admin-add-button">
+                    + Nuova sorpresa
+                </button>
+
+            </div>
+
+            <div id="admin-surprise-grid" class="admin-surprise-grid">
+                <!-- Le 24 sorprese saranno generate da JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- MODALE MODIFICA SORPRESA -->
+        <div id="admin-editor-modal" class="modal hidden">
+
+            <div class="modal-backdrop"></div>
+
+            <article class="modal-content admin-editor">
+
+                <button id="close-admin-editor" class="close-button" aria-label="Chiudi">
+                    ×
+                </button>
+
+                <p class="eyebrow">EDITOR DEL CALENDARIO</p>
+
+                <h2 id="editor-heading">Nuova sorpresa</h2>
+
+                <form id="surprise-form">
+
+                    <input type="hidden" id="surprise-id">
+
+                    <div class="admin-form-group">
+                        <label for="surprise-day">Giorno</label>
+
+                        <select id="surprise-day" required>
+                            <option value="">Seleziona il giorno</option>
+                        </select>
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label for="surprise-title">Titolo</label>
+
+                        <input id="surprise-title" type="text" placeholder="Es. Un ricordo speciale" required>
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label for="surprise-content">Testo o descrizione</label>
+
+                        <textarea id="surprise-content" rows="5"
+                            placeholder="Scrivi qui il contenuto della sorpresa..."></textarea>
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label for="surprise-file">Allega un file</label>
+
+                        <div class="admin-upload-area">
+                            <input id="surprise-file" type="file">
+                            <span>Foto, video, audio, PDF e altri documenti</span>
+                        </div>
+
+                        <p id="selected-file-name" class="admin-file-name">
+                            Nessun file selezionato
+                        </p>
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label for="surprise-url">Link esterno (facoltativo)</label>
+
+                        <input id="surprise-url" type="url" placeholder="https://...">
+                    </div>
+
+                    <!-- PULSANTI EDITOR -->
+                    <div class="admin-editor-actions">
+
+                        <button type="button" id="delete-surprise" class="admin-delete-button hidden">
+                            Elimina
+                        </button>
+
+                        <button type="button" id="preview-surprise" class="admin-preview-button">
+                            Anteprima
+                        </button>
+
+                        <button type="submit" id="save-surprise" class="admin-save-button">
+                            Salva sorpresa
+                        </button>
+
+                    </div>
+
+                    <p id="admin-editor-message" class="admin-message hidden"></p>
+
+                </form>
+
+            </article>
+        </div>
+
+    </main>
+
+    <!-- FINESTRA DELLE SORPRESE -->
+    <div id="surprise-modal" class="modal hidden">
+
+        <div class="modal-backdrop"></div>
+
+        <article class="modal-content">
+
+            <button id="close-modal" class="close-button" aria-label="Chiudi">
+                ×
+            </button>
+
+            <p id="modal-day" class="eyebrow">1 DICEMBRE</p>
+
+            <h2 id="modal-title">Una sorpresa per te</h2>
+
+            <div id="modal-content-area"></div>
+
+        </article>
+
+    </div>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="js/supabase-config.js"></script>
+    <script src="js/contenuti.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>
