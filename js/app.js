@@ -414,10 +414,10 @@ function getAvailableDay() {
     if (date.month > MONTH) return 24;
 
     // MODALITÀ TEST: modificare il numero in base al giorno che si vuole sbloccare.
-    // return 17;
+    return 17;
 
     // Per la modalità normale, sostituire la riga precedente con:
-    return Math.min(24, Math.max(0, date.day));
+    // return Math.min(24, Math.max(0, date.day));
 }
 
 /* 14. GENERAZIONE CALENDARIO */
