@@ -412,12 +412,7 @@ function getAvailableDay() {
     if (date.year > YEAR) return 24;
     if (date.month < MONTH) return 0;
     if (date.month > MONTH) return 24;
-
-    // MODALITÀ TEST: rende disponibili i primi 17 giorni.
-    return 17;
-
-    // Per la modalità normale, sostituire la riga precedente con:
-    // return Math.min(24, Math.max(0, date.day));
+    return Math.min(24, Math.max(0, date.day));
 }
 
 /* 14. GENERAZIONE CALENDARIO */
