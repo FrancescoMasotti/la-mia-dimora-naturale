@@ -1,3 +1,4 @@
+
 /* =========================================
    LA MIA DIMORA NATURALE
    AUTENTICAZIONE, CALENDARIO E ADMIN
@@ -33,7 +34,6 @@ const accountUsername = document.getElementById("account-username");
 const accountRole = document.getElementById("account-role");
 
 const calendarGrid = document.getElementById("calendar-grid");
-
 const christmasCountdown = document.getElementById("christmas-countdown");
 const nextCountdown = document.getElementById("next-countdown");
 
@@ -61,10 +61,10 @@ const surpriseContentInput = document.getElementById("surprise-content");
 const surpriseFileInput = document.getElementById("surprise-file");
 const selectedFileName = document.getElementById("selected-file-name");
 const surpriseUrlInput = document.getElementById("surprise-url");
+
 const deleteSurpriseButton = document.getElementById("delete-surprise");
 const saveSurpriseButton = document.getElementById("save-surprise");
 const previewSurpriseButton = document.getElementById("preview-surprise");
-previewSurpriseButton.addEventListener("click", previewSurprise);
 const adminEditorMessage = document.getElementById("admin-editor-message");
 
 /* 3. STATO */
@@ -72,11 +72,11 @@ const adminEditorMessage = document.getElementById("admin-editor-message");
 let currentUser = null;
 let currentProfile = null;
 let currentOpenDay = null;
-let countdownInterval = null;
 let lastAvailableDay = null;
 
 let databaseSurprises = [];
 let editingSurprise = null;
+let previewObjectUrl = null;
 
 /* 4. SCHERMATE */
 
@@ -100,7 +100,6 @@ function showLogin() {
     closeAdminEditor();
 
     showOnlyScreen(loginScreen);
-
     loginForm.reset();
     hideLoginError();
     setLoginLoading(false);
@@ -110,11 +109,8 @@ function showWelcome(profile) {
     currentProfile = profile;
 
     accountUsername.textContent = profile.username;
-
     accountRole.textContent =
-        profile.role === "admin"
-            ? "Amministratore"
-            : "Visualizzatore";
+        profile.role === "admin" ? "Amministratore" : "Visualizzatore";
 
     openAdminButton.classList.toggle(
         "hidden",
@@ -167,7 +163,7 @@ async function getUserProfile(user) {
     return data;
 }
 
-/* 7. CARICAMENTO SORPRESE DAL DATABASE */
+/* 7. CARICAMENTO SORPRESE */
 
 async function loadDatabaseSurprises() {
     const { data, error } = await window.supabaseClient
@@ -181,16 +177,11 @@ async function loadDatabaseSurprises() {
     }
 
     databaseSurprises = data || [];
-
     return databaseSurprises;
 }
 
 function getStaticSurprises() {
-    if (typeof surprises !== "undefined") {
-        return surprises;
-    }
-
-    return [];
+    return typeof surprises !== "undefined" ? surprises : [];
 }
 
 function getSurpriseForDay(day) {
@@ -238,7 +229,6 @@ loginForm.addEventListener("submit", async event => {
         await loadDatabaseSurprises();
 
         loginPassword.value = "";
-
         showWelcome(profile);
 
     } catch (error) {
@@ -302,7 +292,6 @@ async function restoreSession() {
         currentProfile = profile;
 
         await loadDatabaseSurprises();
-
         showWelcome(profile);
 
     } catch (error) {
@@ -421,11 +410,14 @@ function getAvailableDay() {
 
     if (date.year < YEAR) return 0;
     if (date.year > YEAR) return 24;
-
     if (date.month < MONTH) return 0;
     if (date.month > MONTH) return 24;
 
-    return Math.min(24, Math.max(0, date.day));
+    // MODALITÀ TEST: rende disponibili i primi 17 giorni.
+    return 17;
+
+    // Per la modalità normale, sostituire la riga precedente con:
+    // return Math.min(24, Math.max(0, date.day));
 }
 
 /* 14. GENERAZIONE CALENDARIO */
@@ -461,19 +453,14 @@ function createCalendar() {
         const isOpened =
             localStorage.getItem(`opened-day-${day}`) === "true";
 
-        if (isAvailable) {
-            button.classList.add("available");
+        button.classList.add(
+            isAvailable ? "available" : "locked"
+        );
 
-            if (isOpened) {
-                button.classList.add("opened");
-            }
-        } else {
-            button.classList.add("locked");
+        if (isOpened && isAvailable) {
+            button.classList.add("opened");
         }
-
-        if (isToday) {
-            button.classList.add("today");
-        }
+        if (isToday) button.classList.add("today");
 
         const number = document.createElement("span");
         number.className = "day-number";
@@ -530,7 +517,6 @@ function showLockedMessage(day) {
     secondText.style.color = "#a8323e";
 
     modalContentArea.append(icon, firstText, secondText);
-
     modal.classList.remove("hidden");
 }
 
@@ -550,19 +536,16 @@ function playOpenSound() {
         oscillator.type = "sine";
 
         oscillator.frequency.setValueAtTime(660, context.currentTime);
-
         oscillator.frequency.exponentialRampToValueAtTime(
             990,
             context.currentTime + 0.12
         );
 
         gain.gain.setValueAtTime(0.0001, context.currentTime);
-
         gain.gain.exponentialRampToValueAtTime(
             0.12,
             context.currentTime + 0.02
         );
-
         gain.gain.exponentialRampToValueAtTime(
             0.0001,
             context.currentTime + 0.3
@@ -652,9 +635,117 @@ function addFileToModal(type, url, title) {
     modalContentArea.appendChild(link);
 }
 
-/* 19. APERTURA SORPRESA */
+/* 19. CIFRARIO DEL 17 DICEMBRE */
+
+function normalizeCipherText(value) {
+    return value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+}
+
+function renderCipherGame() {
+    const cipherMessage =
+        "PDPPD, VHL OD PLD OXFH QHO EXLR, DQFKH TXDQGR LO PRQGR H LQ WHPSHVWD. H VH DGHVVR KDL ELVRJQR GL PH, VDSSL FKH LR FL VDUR SHU WH.";
+
+    const correctAnswer =
+        "Mamma, sei la mia luce nel buio, anche quando il mondo è in tempesta. E se adesso hai bisogno di me, sappi che io ci sarò per te.";
+
+    const container = document.createElement("div");
+    container.className = "cipher-container";
+
+    const letter = document.createElement("div");
+    letter.className = "cipher-letter";
+
+    const label = document.createElement("p");
+    label.className = "cipher-letter-label";
+    label.textContent = "UNA LETTERA PER TE";
+
+    const message = document.createElement("p");
+    message.className = "cipher-text";
+    message.textContent = cipherMessage;
+
+    const hint = document.createElement("p");
+    hint.className = "cipher-hint";
+    hint.textContent =
+        "Indizio: ogni lettera è stata spostata di 3 posizioni in avanti nell'alfabeto.";
+
+    letter.append(label, message, hint);
+
+    const input = document.createElement("textarea");
+    input.className = "cipher-input";
+    input.placeholder = "Scrivi qui il messaggio decifrato...";
+    input.rows = 5;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cipher-button";
+    button.textContent = "Decifra la lettera";
+
+    const feedback = document.createElement("p");
+    feedback.className = "cipher-feedback";
+
+    button.addEventListener("click", () => {
+        if (
+            normalizeCipherText(input.value) ===
+            normalizeCipherText(correctAnswer)
+        ) {
+            renderCipherSuccess();
+        } else {
+            feedback.textContent =
+                "Non è ancora la soluzione corretta. Riprova!";
+        }
+    });
+
+    container.append(letter, input, button, feedback);
+    modalContentArea.appendChild(container);
+}
+
+function renderCipherSuccess() {
+    modalContentArea.innerHTML = "";
+
+    const container = document.createElement("div");
+    container.className = "cipher-success";
+
+    const title = document.createElement("h2");
+    title.textContent = "Hai decifrato la lettera! ❤️";
+
+    const dedication = document.createElement("p");
+    dedication.className = "cipher-dedication";
+    dedication.textContent =
+        "Non so cosa mi riserverà il futuro, quanti posti visiterò o quante strade percorrerò. Ma so che, ovunque andrò, porterò sempre con me un pezzo di te. Perché, prima ancora di essere un posto, casa è una persona. E per me, quella persona sei tu.";
+
+    container.append(title, dedication);
+    modalContentArea.appendChild(container);
+}
+
+/* 20. APERTURA SORPRESA */
 
 async function openSurprise(day) {
+    currentOpenDay = day;
+
+    localStorage.setItem(`opened-day-${day}`, "true");
+
+    modalDay.textContent = `${day} DICEMBRE ${YEAR}`;
+    modalContentArea.innerHTML = "";
+
+    /* Il giorno 17 mostra direttamente il cifrario. */
+
+    if (day === 17) {
+        modalTitle.textContent = "Una lettera per te";
+
+        renderCipherGame();
+
+        modal.classList.remove("hidden");
+        playOpenSound();
+        createCalendar();
+
+        return;
+    }
+
+    /* Apertura normale delle altre sorprese. */
+
     const surprise = getSurpriseForDay(day);
 
     if (!surprise) {
@@ -662,17 +753,9 @@ async function openSurprise(day) {
         return;
     }
 
-    currentOpenDay = day;
-
-    localStorage.setItem(`opened-day-${day}`, "true");
-
-    modalDay.textContent = `${day} DICEMBRE ${YEAR}`;
     modalTitle.textContent = surprise.title || "Una sorpresa per te";
 
-    modalContentArea.innerHTML = "";
-
     const icon = document.createElement("div");
-
     icon.textContent = surprise.icon || "🎁";
     icon.style.fontSize = "48px";
     icon.style.marginBottom = "15px";
@@ -680,7 +763,6 @@ async function openSurprise(day) {
     modalContentArea.appendChild(icon);
 
     const description = document.createElement("p");
-
     description.textContent = surprise.content || "";
 
     modalContentArea.appendChild(description);
@@ -711,8 +793,7 @@ async function openSurprise(day) {
         modalContentArea.appendChild(errorText);
     }
 
-    const externalUrl =
-        surprise.external_url || surprise.url;
+    const externalUrl = surprise.external_url || surprise.url;
 
     if (externalUrl) {
         const link = document.createElement("a");
@@ -721,7 +802,6 @@ async function openSurprise(day) {
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Apri il collegamento →";
-
         link.style.display = "inline-block";
         link.style.marginTop = "20px";
 
@@ -733,7 +813,8 @@ async function openSurprise(day) {
     playOpenSound();
     createCalendar();
 }
-/* ANTEPRIMA SORPRESA */
+
+/* 21. ANTEPRIMA SORPRESA */
 
 async function previewSurprise() {
     if (!isAdmin()) return;
@@ -745,13 +826,25 @@ async function previewSurprise() {
     const file = surpriseFileInput.files[0];
 
     if (!title) {
-        showAdminMessage("Inserisci un titolo prima di visualizzare l'anteprima.", true);
+        showAdminMessage(
+            "Inserisci un titolo prima di visualizzare l'anteprima.",
+            true
+        );
         return;
     }
 
     modalDay.textContent = `${day} DICEMBRE ${YEAR}`;
     modalTitle.textContent = title;
     modalContentArea.innerHTML = "";
+
+    /* Anteprima speciale del giorno 17. */
+
+    if (day === 17) {
+        renderCipherGame();
+        modal.classList.remove("hidden");
+        playOpenSound();
+        return;
+    }
 
     const icon = document.createElement("div");
     icon.textContent = "🎁";
@@ -803,7 +896,6 @@ async function previewSurprise() {
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Apri il collegamento →";
-
         link.style.display = "inline-block";
         link.style.marginTop = "20px";
 
@@ -812,9 +904,10 @@ async function previewSurprise() {
 
     modal.classList.remove("hidden");
 }
-/* 20. CHIUSURA MODAL */
 
-let previewObjectUrl = null;
+previewSurpriseButton.addEventListener("click", previewSurprise);
+
+/* 22. CHIUSURA MODAL */
 
 function closeModal() {
     modal.classList.add("hidden");
@@ -835,7 +928,7 @@ closeModalButton.addEventListener("click", closeModal);
 modal.querySelector(".modal-backdrop")
     .addEventListener("click", closeModal);
 
-/* 21. PANNELLO AMMINISTRATORE */
+/* 23. PANNELLO AMMINISTRATORE */
 
 function isAdmin() {
     return currentProfile?.role === "admin";
@@ -870,7 +963,6 @@ function renderAdminGrid() {
         );
 
         const card = document.createElement("button");
-
         card.type = "button";
         card.className = "admin-surprise-card";
 
@@ -899,7 +991,7 @@ function renderAdminGrid() {
     }
 }
 
-/* 22. EDITOR SORPRESE */
+/* 24. EDITOR SORPRESE */
 
 function showAdminMessage(message, isError = false) {
     adminEditorMessage.textContent = message;
@@ -927,7 +1019,6 @@ function populateDaySelect(selectedDay, currentId = null) {
         if (occupied) continue;
 
         const option = document.createElement("option");
-
         option.value = day;
         option.textContent = `Giorno ${day}`;
 
@@ -994,10 +1085,7 @@ addSurpriseButton.addEventListener("click", () => {
     openSurpriseEditor(null, availableDay);
 });
 
-closeAdminEditorButton.addEventListener(
-    "click",
-    closeAdminEditor
-);
+closeAdminEditorButton.addEventListener("click", closeAdminEditor);
 
 adminEditorModal.querySelector(".modal-backdrop")
     .addEventListener("click", closeAdminEditor);
@@ -1012,7 +1100,7 @@ surpriseFileInput.addEventListener("change", () => {
             : "Nessun file selezionato";
 });
 
-/* 23. TIPO FILE */
+/* 25. TIPO FILE */
 
 function getFileType(file) {
     if (!file) return "file";
@@ -1023,7 +1111,10 @@ function getFileType(file) {
     if (mime.startsWith("image/")) return "image";
     if (mime.startsWith("video/")) return "video";
     if (mime.startsWith("audio/")) return "audio";
-    if (mime === "application/pdf" || extension === "pdf") return "pdf";
+
+    if (mime === "application/pdf" || extension === "pdf") {
+        return "pdf";
+    }
 
     return "file";
 }
@@ -1036,7 +1127,7 @@ function safeFileName(name) {
         .slice(0, 120);
 }
 
-/* 24. CARICAMENTO FILE */
+/* 26. CARICAMENTO FILE */
 
 async function uploadSurpriseFile(file, day) {
     const uniqueId = crypto.randomUUID
@@ -1056,6 +1147,7 @@ async function uploadSurpriseFile(file, day) {
 
     if (error) {
         console.error("Errore caricamento file:", error);
+
         throw new Error(
             "Caricamento file non riuscito. Controlla il limite di dimensione del bucket."
         );
@@ -1064,7 +1156,7 @@ async function uploadSurpriseFile(file, day) {
     return data.path;
 }
 
-/* 25. SALVATAGGIO SORPRESA */
+/* 27. SALVATAGGIO SORPRESA */
 
 surpriseForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -1099,6 +1191,7 @@ surpriseForm.addEventListener("submit", async event => {
             fileName = file.name;
             mimeType = file.type || "application/octet-stream";
             type = getFileType(file);
+
         } else if (!editingSurprise) {
             type = "text";
         }
@@ -1124,6 +1217,7 @@ surpriseForm.addEventListener("submit", async event => {
                 .eq("id", editingSurprise.id)
                 .select()
                 .single();
+
         } else {
             result = await window.supabaseClient
                 .from("surprises")
@@ -1136,10 +1230,7 @@ surpriseForm.addEventListener("submit", async event => {
             throw result.error;
         }
 
-        if (
-            newlyUploadedPath &&
-            editingSurprise?.file_path
-        ) {
+        if (newlyUploadedPath && editingSurprise?.file_path) {
             const { error: removeError } = await window.supabaseClient
                 .storage
                 .from(STORAGE_BUCKET)
@@ -1178,7 +1269,7 @@ surpriseForm.addEventListener("submit", async event => {
     }
 });
 
-/* 26. ELIMINAZIONE SORPRESA */
+/* 28. ELIMINAZIONE SORPRESA */
 
 deleteSurpriseButton.addEventListener("click", async () => {
     if (!isAdmin() || !editingSurprise) return;
@@ -1231,7 +1322,7 @@ deleteSurpriseButton.addEventListener("click", async () => {
     }
 });
 
-/* 27. CHIUSURA CON ESC */
+/* 29. CHIUSURA CON ESC */
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
@@ -1240,11 +1331,11 @@ document.addEventListener("keydown", event => {
     }
 });
 
-/* 28. CONTO ALLA ROVESCIA */
+/* 30. CONTO ALLA ROVESCIA */
 
 function updateCountdown() {
-    const now = Date.now();
     const availableDay = getAvailableDay();
+    const now = Date.now();
 
     const christmasTimestamp =
         getItalianTimestamp(YEAR, 12, 25);
@@ -1288,7 +1379,7 @@ function updateCountdown() {
     ].join(":");
 }
 
-/* 29. APERTURA CALENDARIO */
+/* 31. APERTURA CALENDARIO */
 
 enterButton.addEventListener("click", () => {
     if (!currentUser || !currentProfile) {
@@ -1304,7 +1395,7 @@ enterButton.addEventListener("click", () => {
     lastAvailableDay = getAvailableDay();
 });
 
-/* 30. NEVE ANIMATA */
+/* 32. NEVE ANIMATA */
 
 function createSnow() {
     const container = document.getElementById("snow-container");
@@ -1324,7 +1415,7 @@ function createSnow() {
     }
 }
 
-/* 31. AGGIORNAMENTO AUTOMATICO */
+/* 33. AGGIORNAMENTO AUTOMATICO */
 
 function checkNewDay() {
     updateCountdown();
@@ -1342,35 +1433,22 @@ function checkNewDay() {
     }
 }
 
-/* 32. AVVIO */
+/* 34. AVVIO */
 
 async function initializeApp() {
     createSnow();
-
     showOnlyScreen(loginScreen);
 
     await restoreSession();
 
     updateCountdown();
 
-    countdownInterval = setInterval(checkNewDay, 1000);
+    setInterval(checkNewDay, 1000);
 }
 
 initializeApp();
 
-/* 33. SERVICE WORKER */
-
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-            .catch(error => {
-                console.warn("Service Worker non registrato:", error);
-            });
-    });
-}
-/* =========================================
-   SERVICE WORKER
-========================================= */
+/* 35. SERVICE WORKER */
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
