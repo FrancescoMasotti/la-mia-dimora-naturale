@@ -1,7 +1,7 @@
 /* =========================================
    LA MIA DIMORA NATURALE
    CONTENUTI DEL CALENDARIO
-   =========================================
+   ========================================= 
 
    COME MODIFICARE UNA SORPRESA:
 
@@ -161,10 +161,10 @@ const surprises = [
 
     {
         day: 17,
-        type: "cipher",
-        title: "Il messaggio segreto",
-        content: "Una lettera è arrivata per te. Ma per leggerla dovrai prima decifrarla.",
-        icon: "🔐"
+        type: "message",
+        title: "Un sorriso",
+        content: "Oggi il compito è semplice: prenderti un momento tutto per te.",
+        icon: "😊"
     },
 
     {
